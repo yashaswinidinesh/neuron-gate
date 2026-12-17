@@ -1,0 +1,60 @@
+# ═══════════════════════════════════════════════════════════════
+# Adaptive Inference Router — Configuration
+# ═══════════════════════════════════════════════════════════════
+
+classifier:
+  gpu_device_id: 0
+  max_batch_size: 32
+  max_seq_len: 2048
+  vocab_size: 32000
+  weights_path: ""          # empty → random Xavier init
+
+  thresholds:
+    small_upper: 0.30       # score ≤ 0.30 → small tier
+    medium_upper: 0.65      # score ≤ 0.65 → medium tier
+                            # score >  0.65 → large tier
+  min_confidence: 0.70      # below this → escalate one tier
+
+router:
+  enable_escalation: true
+  escalation_threshold: 0.70
+  enable_quality_reroute: false
+  quality_threshold: 0.5
+
+batcher:
+  max_batch_size: 16
+  max_wait_us: 500          # microseconds
+
+tiers:
+  - name: "small"
+    tier: 0                 # kSmall
+    model_name: "TinyLlama-1.1B"
+    cost_per_1k_tokens: 0.0001
+    max_batch_size: 32
+    max_seq_len: 2048
+    gpu_device_id: 0
+
+  - name: "medium"
+    tier: 1                 # kMedium
+    model_name: "Mistral-7B"
+    cost_per_1k_tokens: 0.001
+    max_batch_size: 16
+    max_seq_len: 4096
+    gpu_device_id: 0
+
+  - name: "large"
+    tier: 2                 # kLarge
+    model_name: "Llama-70B"
+    cost_per_1k_tokens: 0.01
+    max_batch_size: 4
+    max_seq_len: 8192
+    gpu_device_id: 0
+
+metrics:
+  enable_prometheus: true
+  port: 9090
+  path: "/metrics"
+
+logging:
+  level: "info"             # debug, info, warn, error
+  log_every_n_requests: 100
