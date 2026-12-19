@@ -2,27 +2,9 @@
 
 > **Adaptive gating engine for GPU-accelerated LLM inference** — routes each inference request to the smallest model that can handle it, cutting serving cost by 40-60% while preserving output quality.
 
-[![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](https://en.cppreference.com/w/cpp/17) [![CUDA](https://img.shields.io/badge/CUDA-11.0%2B-green.svg)](https://developer.nvidia.com/cuda-toolkit) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Build](https://img.shields.io/badge/build-CMake%203.18%2B-orange.svg)](CMakeLists.txt)
+[![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](https://en.cppreference.com/w/cpp/17) [![CUDA](https://img.shields.io/badge/CUDA-11.0%2B-green.svg)](https://developer.nvidia.com/cuda-toolkit) [![Build](https://img.shields.io/badge/build-CMake%203.18%2B-orange.svg)](CMakeLists.txt) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yashaswinidinesh/neuron-gate/blob/main/notebooks/run_on_colab.ipynb)
 
-```
-                     ┌─────────────────────────────────────────────────┐
-   Incoming          │              NEURON GATE                        │
-   Request ─────────▶│                                                 │
-                     │  ┌──────────┐    ┌─────────┐    ┌───────────┐  │
-                     │  │ Feature  │───▶│ 3-Layer │───▶│ Tier      │  │
-                     │  │ Extract  │    │ MLP on  │    │ Dispatch  │  │
-                     │  │ (CUDA)   │    │ GPU     │    │           │  │
-                     │  └──────────┘    └─────────┘    └─────┬─────┘  │
-                     │                                       │        │
-                     │        ┌───────────────────────┬──────┴────┐   │
-                     │        ▼              ▼                ▼       │
-                     │   ┌─────────┐   ┌──────────┐   ┌──────────┐   │
-                     │   │ Small   │   │ Medium   │   │ Large    │   │
-                     │   │TinyLlama│   │ Mistral  │   │Llama-70B │   │
-                     │   │ ~$0.001 │   │ ~$0.01   │   │ ~$0.10   │   │
-                     │   └─────────┘   └──────────┘   └──────────┘   │
-                     └─────────────────────────────────────────────────┘
-```
+![Architecture](docs/architecture.svg)
 
 ---
 
@@ -117,7 +99,7 @@ Processing with micro-batching...
   [PASS] test_router_forced_tier .................. 48.7ms
   [PASS] test_full_pipeline ....................... 234.1ms
 
-  7/7 tests passed ✓
+  7/7 tests passed
 ```
 
 ---
@@ -385,9 +367,3 @@ This project is part of a **full-stack GPU/LLM infrastructure trilogy**:
 | **Hardware** | [**thermal-oracle**](https://github.com/yashaswinidinesh/thermal-oracle) | GPU fleet health monitoring with digital twins |
 
 Together: **application → memory → hardware**.
-
----
-
-## License
-
-MIT
